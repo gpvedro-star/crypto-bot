@@ -1,10 +1,10 @@
-import { GA4_ID } from "@/lib/analytics";
+import { GA4_ID, gaBootstrap } from "@/lib/analytics";
 
 /**
- * Loads GA4 — only when NEXT_PUBLIC_GA4_ID is a valid measurement ID. Renders
+ * Sets up GA4 — only when NEXT_PUBLIC_GA4_ID is a valid measurement ID. Renders
  * nothing at all otherwise.
  *
- * Plain server-rendered <script> tags, deliberately not next/script: in the App
+ * A plain server-rendered <script> tag, deliberately not next/script: in the App
  * Router `beforeInteractive` does not emit a real tag, it queues the script for
  * the client bootstrap, so whether `gtag` exists before the first event depends
  * on hydration timing. A real inline tag runs in document order, so `gtag` and
@@ -18,11 +18,6 @@ import { GA4_ID } from "@/lib/analytics";
  */
 export function AnalyticsScripts() {
   if (!GA4_ID) return null;
-  const init = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA4_ID}');`;
-  return (
-    <>
-      <script id="ga4-init" dangerouslySetInnerHTML={{ __html: init }} />
-      <script id="ga4-loader" async src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} />
-    </>
-  );
+  // gaBootstrap queues events now and fetches gtag.js after the page has loaded.
+  return <script id="ga4-init" dangerouslySetInnerHTML={{ __html: gaBootstrap(GA4_ID) }} />;
 }

@@ -10,7 +10,7 @@ import {
   articleSlugFromPath,
   classifyLink,
   crossedThresholds,
-  parseGa4Id,
+  gaBootstrap, parseGa4Id,
   parseVerificationToken,
   trackEvent,
 } from "../src/lib/analytics.ts";
@@ -81,4 +81,57 @@ test("scroll depth: 25/50/75/90, each exactly once", () => {
   assert.deepEqual(crossedThresholds(80, sent), [50, 75]);
   for (const t of [50, 75]) sent.add(t);
   assert.deepEqual(crossedThresholds(100, sent), [90]);
+});
+
+/** Runs the inline bootstrap against a minimal fake page. */
+function bootGa({ readyState = "loading", idle = true } = {}) {
+  const listeners = {}, appended = [], timers = [], idles = [];
+  const window = {
+    addEventListener: (type, fn) => ((listeners[type] ??= []).push(fn)),
+    removeEventListener: (type, fn) => (listeners[type] = (listeners[type] ?? []).filter((f) => f !== fn)),
+    setTimeout: (fn) => timers.push(fn),
+    ...(idle ? { requestIdleCallback: (fn, options) => idles.push({ fn, options }) } : {}),
+  };
+  const document = { readyState, createElement: () => ({}), head: { appendChild: (el) => appended.push(el) } };
+  new Function("window", "document", gaBootstrap("G-ABCD1234"))(window, document);
+  const fire = (type) => [...(listeners[type] ?? [])].forEach((fn) => fn());
+  return { window, appended, timers, idles, fire };
+}
+
+test("GA4 loader: nothing is fetched while the page is loading, events are queued", () => {
+  const { window, appended } = bootGa();
+  assert.equal(appended.length, 0);
+  window.gtag("event", "search", { search_term: "x" });
+  const queued = window.dataLayer.map((a) => a[0]);
+  assert.deepEqual(queued, ["js", "config", "event"]);
+});
+
+test("GA4 loader: after load, waits for an idle moment, at most 2 seconds", () => {
+  const { appended, idles, fire } = bootGa();
+  fire("load");
+  assert.equal(appended.length, 0);
+  assert.deepEqual(idles[0].options, { timeout: 2000 });
+  idles[0].fn();
+  assert.equal(appended.length, 1);
+  assert.equal(appended[0].src, "https://www.googletagmanager.com/gtag/js?id=G-ABCD1234");
+  assert.equal(appended[0].async, true);
+});
+
+test("GA4 loader: the first interaction loads it at once, and only once", () => {
+  for (const type of ["pointerdown", "keydown", "touchstart", "scroll"]) {
+    const { appended, idles, fire } = bootGa();
+    fire(type);
+    assert.equal(appended.length, 1, type);
+    fire("load");
+    idles.forEach((i) => i.fn());
+    fire("keydown");
+    assert.equal(appended.length, 1, `${type}: loaded twice`);
+  }
+});
+
+test("GA4 loader: works without requestIdleCallback, and when load already fired", () => {
+  const { appended, timers } = bootGa({ readyState: "complete", idle: false });
+  assert.equal(timers.length, 1);
+  timers[0]();
+  assert.equal(appended.length, 1);
 });

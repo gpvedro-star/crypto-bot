@@ -16,6 +16,23 @@ export function parseGa4Id(value: string | undefined | null): string | null {
 
 export const GA4_ID = parseGa4Id(process.env.NEXT_PUBLIC_GA4_ID);
 
+/**
+ * The inline GA4 bootstrap. `gtag` and its queue exist at once, so no event is
+ * lost; gtag.js itself (the largest source of main-thread blocking on mobile) is
+ * fetched once the page has loaded and the browser is idle, at most 2 seconds
+ * after load, or at the visitor's first interaction, whichever comes first.
+ * Trade-off: a visitor who leaves before then, without touching the page, is not
+ * counted. `id` must already have passed parseGa4Id.
+ */
+export function gaBootstrap(id: string): string {
+  return `window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${id}');
+(function(w,d){var done=false,types=['pointerdown','keydown','touchstart','scroll'];
+function load(){if(done)return;done=true;types.forEach(function(t){w.removeEventListener(t,load)});var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${id}';d.head.appendChild(s)}
+function whenIdle(){if(w.requestIdleCallback)w.requestIdleCallback(load,{timeout:2000});else w.setTimeout(load,1500)}
+types.forEach(function(t){w.addEventListener(t,load,{passive:true})});
+if(d.readyState==='complete')whenIdle();else w.addEventListener('load',whenIdle)})(window,document);`;
+}
+
 /** Google Search Console HTML-tag verification token, or null. */
 export function parseVerificationToken(value: string | undefined | null): string | null {
   const token = (value ?? "").trim();
