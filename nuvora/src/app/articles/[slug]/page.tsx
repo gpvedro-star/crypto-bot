@@ -27,11 +27,19 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const article = await getLiveArticle(slug);
   if (!article) return {};
+  // Share previews use the article's real hero photo. Stored heroes are served
+  // from /media/articles/{content_id} as 1920×1280 JPEG.
+  const hero = article.featuredImage;
+  const storedHero = hero.src.startsWith("/media/articles/");
   const meta = buildMetadata({
     title: article.seoTitle ?? article.title,
     description: article.seoDescription ?? article.excerpt,
     path: article.href,
-    image: `${article.href}/opengraph-image`,
+    // Without a stored hero (fallback art is an SVG, which share previews
+    // do not render) the site-wide card is used instead.
+    ...(storedHero
+      ? { image: hero.src, imageWidth: 1920, imageHeight: 1280, imageType: "image/jpeg" }
+      : {}),
     type: "article",
   });
   return {
