@@ -48,7 +48,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!updated) return jsonError(404, "No draft with that id.");
     // Publishing and unpublishing both change what the public pages should
     // show, so both drop the cached renders straight away.
-    const revalidated = revalidateForRecord(updated);
+    const revalidated = await revalidateForRecord(updated);
     return Response.json({ ...draftResponse(updated, false), revalidated });
   } catch (error) {
     console.error("[editorial] status change failed", { id, error: String(error) });

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export function SearchForm({ initial = "" }: { initial?: string }) {
   const router = useRouter();
@@ -12,6 +13,7 @@ export function SearchForm({ initial = "" }: { initial?: string }) {
       className="flex flex-col gap-3 sm:flex-row"
       onSubmit={(e) => {
         e.preventDefault();
+        if (q.trim()) trackEvent("site_search", { search_term: q.trim().slice(0, 100) });
         router.push(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search");
       }}
     >

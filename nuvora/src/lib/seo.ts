@@ -55,7 +55,9 @@ export function buildMetadata({
       images: [{ url: ogImage, alt: title }],
       site: "@nuvora",
     },
-    robots: noIndex ? { index: false, follow: false } : undefined,
+    // Omitted, not `undefined`: an explicit key erases the layout's robots
+    // default, including max-image-preview:large.
+    ...(noIndex ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

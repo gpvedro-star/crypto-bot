@@ -12,6 +12,8 @@ export const tools: AITool[] = [
     maker: "OpenAI",
     monogram: "C",
     tagline: "The assistant most people have already heard of.",
+    metaDescription:
+      "ChatGPT is a conversational assistant you type to in plain English. See who it is for, what it does well and what it costs.",
     description:
       "ChatGPT is a conversational assistant you type to in plain English. Ask it to explain something, draft a letter, summarize a document, or talk through a decision, and it replies in full sentences.",
     category: "assistant",

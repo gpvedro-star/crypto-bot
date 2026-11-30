@@ -93,7 +93,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const published = await store.setStatus(id, "published");
     const check = published ? await store.get(id) : null;
     if (!check || check.publish_status !== "published") throw new Error("publication did not persist");
-    const revalidated = revalidateForRecord(check);
+    const revalidated = await revalidateForRecord(check);
     console.log("[editorial] auto-published", { requestId, id, slug: check.slug });
 
     return Response.json({

@@ -8,6 +8,159 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Saves the published articles before a production build, so no deploy ever
+# ships empty listing pages or an empty sitemap.
+[[plugins]]
+  package = "./plugins/editorial-snapshot"
+
 # The official Next.js runtime (also a devDependency of nuvora/).
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# SEO: the public pages on the old netlify.app address 301 to the custom domain.
+# Listed one by one on purpose: /api/* must keep answering on netlify.app,
+# because the Grok publishing scripts call it with curl and no -L.
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/"
+  to = "https://nuvora-news.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/latest"
+  to = "https://nuvora-news.com/latest"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/news"
+  to = "https://nuvora-news.com/news"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/guides"
+  to = "https://nuvora-news.com/guides"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/ai-at-work"
+  to = "https://nuvora-news.com/ai-at-work"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/everyday-ai"
+  to = "https://nuvora-news.com/everyday-ai"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/reviews"
+  to = "https://nuvora-news.com/reviews"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/tools"
+  to = "https://nuvora-news.com/tools"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/tools/*"
+  to = "https://nuvora-news.com/tools/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/articles/*"
+  to = "https://nuvora-news.com/articles/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/authors/*"
+  to = "https://nuvora-news.com/authors/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/about"
+  to = "https://nuvora-news.com/about"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/affiliate-disclosure"
+  to = "https://nuvora-news.com/affiliate-disclosure"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/ai-usage-policy"
+  to = "https://nuvora-news.com/ai-usage-policy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/contact"
+  to = "https://nuvora-news.com/contact"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/corrections"
+  to = "https://nuvora-news.com/corrections"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/editorial-standards"
+  to = "https://nuvora-news.com/editorial-standards"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/newsletter"
+  to = "https://nuvora-news.com/newsletter"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/privacy"
+  to = "https://nuvora-news.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/terms"
+  to = "https://nuvora-news.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/search"
+  to = "https://nuvora-news.com/search"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/sitemap.xml"
+  to = "https://nuvora-news.com/sitemap.xml"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/feed.xml"
+  to = "https://nuvora-news.com/feed.xml"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nuvora-news.netlify.app/robots.txt"
+  to = "https://nuvora-news.com/robots.txt"
+  status = 301
+  force = true

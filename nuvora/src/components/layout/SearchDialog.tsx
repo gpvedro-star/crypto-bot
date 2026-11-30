@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SearchResult } from "@/lib/search-core";
 import { useSearch } from "@/lib/use-search";
+import { trackEvent } from "@/lib/analytics";
 
 interface SearchDialogProps {
   open: boolean;
@@ -44,6 +45,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const submit = useCallback(() => {
     const q = query.trim();
     const hit = query.trim().length >= 2 ? results[active] : undefined;
+    if (q.length >= 2) trackEvent("site_search", { search_term: q.slice(0, 100) });
     if (hit) {
       router.push(hit.href);
       onClose();

@@ -4,6 +4,7 @@ import type { Article, CategorySlug } from "@/content/types";
 import { getAllArticles, type ArticleWithMeta } from "./content";
 import { readingTimeMinutes } from "./reading-time";
 import { editorialFailureIsFatal, resolveBlobScope } from "./editorial/blob-scope";
+import { isProductionBuild, readBuildSnapshot } from "./editorial/build-snapshot";
 import { getEditorialStore } from "./editorial/store";
 import type { EditorialRecord } from "./editorial/contract";
 import { isRenderable, recordToArticle } from "./editorial/publish-map";
@@ -46,6 +47,8 @@ const byDateDesc = (a: Article, b: Article) =>
  * file-based articles.
  */
 async function publishedRecords(): Promise<EditorialRecord[]> {
+  // The build cannot reach the store; it reads what the build plugin saved.
+  if (isProductionBuild()) return (await readBuildSnapshot()).filter(isRenderable);
   const scope = resolveBlobScope();
   const store = getEditorialStore();
   if (!store) {

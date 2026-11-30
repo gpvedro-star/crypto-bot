@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const tool = getTool(slug);
   if (!tool) return {};
-  return buildMetadata({ title: `${tool.name}: What It Is, Who It's For, and What It Costs`, description: tool.description, path: `/tools/${slug}` });
+  return buildMetadata({ title: `${tool.name}: What It Is, Who It's For, and What It Costs`, description: tool.metaDescription ?? tool.description, path: `/tools/${slug}` });
 }
 
 function List({ title, items, tone = "neutral" }: { title: string; items: string[]; tone?: "neutral" | "pro" | "con" }) {

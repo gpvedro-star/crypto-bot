@@ -6,6 +6,7 @@ import { getLiveArticles, getLiveByCategory, getLiveGuides, getLiveMostRead } fr
 import type { ArticleWithMeta } from "@/lib/content";
 import type { CategorySlug } from "@/content/types";
 import { buildMetadata, breadcrumbSchema } from "@/lib/seo";
+import { sectionHasContent } from "@/lib/section-content";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Breadcrumbs } from "@/components/article/Breadcrumbs";
 import { FeatureCard } from "@/components/cards/FeatureCard";
@@ -54,7 +55,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { category } = await params;
   const r = await resolve(category);
   if (!r) return {};
-  return buildMetadata({ title: r.meta.seoTitle, description: r.meta.seoDescription, path: `/${category}` });
+  const meta = buildMetadata({ title: r.meta.seoTitle, description: r.meta.seoDescription, path: `/${category}` });
+  if (sectionHasContent(category, r.articles.length, (await getLiveGuides()).length)) return meta;
+  return { ...meta, robots: { index: false, follow: true } };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<Params> }) {

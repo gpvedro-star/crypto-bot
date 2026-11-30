@@ -22,7 +22,7 @@ import { site } from "@/content/site";
 
 export const metadata = buildMetadata({
   title: `${site.name} — ${site.tagline}`,
-  description: site.description,
+  description: "NUVORA explains artificial intelligence clearly, calmly and practically, for people who want to understand it, not build it.",
   path: "/",
 });
 

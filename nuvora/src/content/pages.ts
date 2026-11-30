@@ -1,4 +1,8 @@
 import { contactEmail, site } from "./site";
+import { GA4_ID } from "@/lib/analytics";
+
+/** True only when Google Analytics is actually configured. The privacy wording follows it, so the policy never describes tracking that is not running. */
+const analyticsOn = Boolean(GA4_ID);
 
 export interface StaticPageSection {
   heading?: string;
@@ -203,7 +207,7 @@ export const staticPages: StaticPage[] = [
     title: "Contact",
     kicker: "Get in touch",
     intro: "How to reach NUVORA.",
-    seoDescription: "Contact NUVORA.",
+    seoDescription: "Contact information for NUVORA, the AI magazine for normal people: editorial questions, corrections and commercial enquiries.",
     updatedAt: "2026-09-01",
     sections: [
       ...contactSection(
@@ -226,7 +230,8 @@ export const staticPages: StaticPage[] = [
     intro:
       "This policy describes what this website actually does with your information today. It is written in plain English on purpose, and it will be updated as the site adds functionality.",
     seoDescription: "NUVORA privacy policy: what this site collects, what it does not, and the choices you have.",
-    updatedAt: "2026-09-01",
+    // Changes only when the analytics wording below actually changes.
+    updatedAt: analyticsOn ? "2026-09-30" : "2026-09-01",
     sections: [
       {
         heading: "What this site collects",
@@ -238,14 +243,20 @@ export const staticPages: StaticPage[] = [
       {
         heading: "Cookies and analytics",
         paragraphs: [
-          "This site sets no cookies of its own and runs no analytics or advertising trackers. Nothing here follows you across other websites.",
+          ...(analyticsOn
+            ? [
+                "NUVORA uses Google Analytics 4 to understand which stories are read and how people find them. Google Analytics places first-party cookies in your browser and receives information about your visit, such as the pages you view, your approximate location, your device and browser, and how you arrived. Google's own privacy policy governs how it handles that information.",
+                "Beyond page views we record a few interactions: how far down a story you scroll, when you click a link that leaves the site, the words you type into the site search, and that a newsletter signup happened. We do not send Google your email address or anything else you type into a form. The site sets no other cookies of its own and runs no advertising trackers.",
+                "You can block analytics cookies in your browser settings or with a browser extension that blocks trackers. The site works the same either way.",
+              ]
+            : ["This site sets no cookies of its own and runs no analytics or advertising trackers. Nothing here follows you across other websites."]),
           "Pages are served over the internet, so routine technical information such as your IP address is processed by our hosting provider in order to deliver the site, as it is for any website you visit.",
         ],
       },
       {
         heading: "What we do not do",
         paragraphs: [
-          "We do not sell personal information. We do not share your email address with advertisers, and NUVORA has no advertising partners today. If advertising or analytics are introduced, this page will be updated before they go live.",
+          "We do not sell personal information. We do not share your email address with advertisers, and NUVORA has no advertising partners today. If advertising is introduced, this page will be updated before it goes live.",
         ],
       },
       {
@@ -263,7 +274,7 @@ export const staticPages: StaticPage[] = [
     title: "Terms of Use",
     kicker: "The fine print",
     intro: "By using NUVORA you agree to these terms. We have kept them short and readable.",
-    seoDescription: "NUVORA terms of use.",
+    seoDescription: "The NUVORA terms of use, kept short and readable. They apply whenever you read or use this AI magazine and its website.",
     updatedAt: "2026-09-01",
     sections: [
       {
@@ -297,7 +308,7 @@ export const staticPages: StaticPage[] = [
     title: "Affiliate Disclosure",
     kicker: "How NUVORA is funded",
     intro: "NUVORA has no affiliate partnerships today. This page explains what would change if that ever happens.",
-    seoDescription: "How NUVORA would handle affiliate links and commissions.",
+    seoDescription: "How NUVORA would handle affiliate links and commissions, and what that would mean for readers of our AI coverage.",
     updatedAt: "2026-09-01",
     sections: [
       {

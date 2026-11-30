@@ -151,6 +151,8 @@ export interface ToolPricingTier {
 }
 
 export interface AITool {
+  /** Search snippet, when the on-page description is too long for one. */
+  metaDescription?: string;
   slug: string;
   name: string;
   maker: string;
