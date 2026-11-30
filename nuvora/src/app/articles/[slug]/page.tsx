@@ -6,6 +6,7 @@ import { categoryMap } from "@/content/categories";
 import { absoluteUrl, articleSchema, breadcrumbSchema, buildMetadata, faqSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { ArticleView } from "@/components/article/ArticleView";
+import { ArticleViewEvent } from "@/components/analytics/ArticleViewEvent";
 
 interface Params {
   slug: string;
@@ -71,6 +72,7 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
           ...(faq && faq.type === "faq" ? [faqSchema(faq.items)] : []),
         ]}
       />
+      <ArticleViewEvent contentId={article.id} slug={article.slug} category={article.category} />
       <ArticleView article={article} related={related} />
     </>
   );

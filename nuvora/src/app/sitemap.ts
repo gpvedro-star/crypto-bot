@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { authors, categories, tools } from "@/lib/content";
-import { getLiveArticles } from "@/lib/live-content";
+import { getLiveArticles, getLiveGuides } from "@/lib/live-content";
+import { sectionHasContent } from "@/lib/section-content";
 import { staticPages } from "@/content/pages";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -10,10 +11,14 @@ export const revalidate = 60;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getLiveArticles();
   const newest = articles[0]?.updatedAt ?? new Date().toISOString();
+  const guideCount = (await getLiveGuides()).length;
+  const sections = categories.filter((c) =>
+    sectionHasContent(c.slug, articles.filter((a) => a.category === c.slug).length, guideCount),
+  );
   return [
     { url: absoluteUrl("/"), lastModified: newest, changeFrequency: "hourly", priority: 1 },
     { url: absoluteUrl("/latest"), lastModified: newest, changeFrequency: "hourly", priority: 0.9 },
-    ...categories.map((c) => ({ url: absoluteUrl(`/${c.slug}`), lastModified: newest, changeFrequency: "daily" as const, priority: 0.8 })),
+    ...sections.map((c) => ({ url: absoluteUrl(`/${c.slug}`), lastModified: newest, changeFrequency: "daily" as const, priority: 0.8 })),
     ...articles.map((a) => ({
       url: absoluteUrl(a.href),
       lastModified: a.updatedAt,

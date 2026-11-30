@@ -125,7 +125,7 @@ export async function POST(request: Request) {
     await verifyWritten(store, record.id, requestId, "create");
     const requested = submission.publish_status;
     // An edit to an already-published record should reach readers too.
-    if (record.publish_status === "published") revalidateForRecord(record);
+    if (record.publish_status === "published") await revalidateForRecord(record);
 
     return Response.json(
       {
@@ -180,7 +180,7 @@ export async function PATCH(request: Request) {
     const updated = await store.update(id, patch);
     if (!updated) return jsonError(404, "No draft with that id.");
     await verifyWritten(store, id, requestId, "update");
-    if (updated.publish_status === "published") revalidateForRecord(updated);
+    if (updated.publish_status === "published") await revalidateForRecord(updated);
     return Response.json(draftResponse(updated, false), { headers: { "X-Request-Id": requestId } });
   } catch (error) {
     console.error("[editorial] update failed", { requestId, id, backend: storeBackend(), error: String(error) });

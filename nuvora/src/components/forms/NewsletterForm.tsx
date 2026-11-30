@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 interface NewsletterFormProps {
   compact?: boolean;
@@ -30,6 +31,8 @@ export function NewsletterForm({ compact = false, tone = "light", source = "site
       const data = (await res.json()) as { message?: string; error?: { message: string } };
       if (!res.ok) throw new Error(data.error?.message ?? "Something went wrong.");
       setStatus("success");
+      // Only where the form was, never the address.
+      trackEvent("newsletter_signup", { source });
       setMessage(data.message ?? "You're on the list. Welcome to NUVORA.");
       setEmail("");
     } catch (err) {

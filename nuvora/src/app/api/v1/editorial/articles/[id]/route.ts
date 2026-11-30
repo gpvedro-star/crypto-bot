@@ -63,7 +63,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     const existing = await store.get(id);
     if (!existing) return jsonError(404, "No draft with that id.");
     await store.remove(id);
-    const revalidated = revalidateForRecord(existing);
+    const revalidated = await revalidateForRecord(existing);
     return Response.json({ success: true, deleted: true, content_id: id, slug: existing.slug, revalidated });
   } catch (error) {
     console.error("[editorial] delete failed", { id, error: String(error) });

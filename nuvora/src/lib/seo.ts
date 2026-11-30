@@ -40,7 +40,9 @@ export function buildMetadata({ title, description, path, image, type = "website
       images: [ogImage],
       site: "@nuvora",
     },
-    robots: noIndex ? { index: false, follow: false } : undefined,
+    // Omitted, not `undefined`: an explicit key erases the layout's robots
+    // default, including max-image-preview:large.
+    ...(noIndex ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

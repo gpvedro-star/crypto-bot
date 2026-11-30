@@ -5,6 +5,9 @@ import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/seo";
 import { site } from "@/content/site";
+import { GOOGLE_SITE_VERIFICATION } from "@/lib/analytics";
+import { AnalyticsScripts } from "@/components/analytics/AnalyticsScripts";
+import { AnalyticsEvents } from "@/components/analytics/AnalyticsEvents";
 import "./globals.css";
 
 const inter = Inter({
@@ -42,6 +45,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", site: "@nuvora" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   alternates: { canonical: site.url, types: { "application/rss+xml": `${site.url}/feed.xml` } },
+  // Search Console ownership tag. Present only once a real token is configured.
+  ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -61,6 +66,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
+        <AnalyticsScripts />
+        <AnalyticsEvents />
       </body>
     </html>
   );
