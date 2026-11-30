@@ -3,9 +3,10 @@ name: Deploy NUVORA to Netlify
 # Deploys the nuvora/ Next.js site to Netlify on every push to the site
 # branches, and on demand. Requires the repository secret NETLIFY_AUTH_TOKEN
 # (Netlify → User settings → Applications → Personal access tokens).
-# NETLIFY_SITE_ID is optional: when absent, the workflow finds or creates a
-# Netlify site named "nuvora-news" in the token's account (nuvora.netlify.app
-# is taken by another account, so the CLI deploy created "nuvora-news").
+# The site is pinned to de068000-ee01-49d0-9ea7-f2d0a1b268ab. This workflow
+# does not look a site up by name and does not create one. A missing token
+# fails the run. The pinned site is read only to learn its public URL for
+# NEXT_PUBLIC_SITE_URL.
 
 on:
   push:
@@ -23,7 +24,7 @@ jobs:
     timeout-minutes: 20
     env:
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      NETLIFY_SITE_ID: de068000-ee01-49d0-9ea7-f2d0a1b268ab
     steps:
       - uses: actions/checkout@v4
 
@@ -39,29 +40,16 @@ jobs:
             echo "::error::Missing repository secret NETLIFY_AUTH_TOKEN"; exit 1
           fi
 
-      - name: Resolve Netlify site
+      - name: Read pinned Netlify site
         id: site
         run: |
           set -euo pipefail
           api="https://api.netlify.com/api/v1"
           auth="Authorization: Bearer $NETLIFY_AUTH_TOKEN"
-          site_id="$NETLIFY_SITE_ID"
-          if [ -z "$site_id" ]; then
-            site_id=$(curl -sf -H "$auth" "$api/sites?per_page=100" | jq -r '[.[] | select(.name=="nuvora-news")][0].id // empty')
-          fi
-          if [ -z "$site_id" ]; then
-            slug=$(curl -sf -H "$auth" "$api/accounts" | jq -r '.[0].slug')
-            for name in nuvora-news "nuvora-${GITHUB_RUN_ID}"; do
-              site_id=$(curl -s -X POST -H "$auth" -H "Content-Type: application/json" \
-                -d "{\"name\":\"$name\"}" "$api/$slug/sites" | jq -r '.id // empty')
-              [ -n "$site_id" ] && break
-            done
-          fi
-          [ -n "$site_id" ] || { echo "::error::Could not resolve or create a Netlify site"; exit 1; }
-          url=$(curl -sf -H "$auth" "$api/sites/$site_id" | jq -r '.ssl_url // .url')
-          echo "id=$site_id" >> "$GITHUB_OUTPUT"
+          url=$(curl -sf -H "$auth" "$api/sites/$NETLIFY_SITE_ID" | jq -r '.ssl_url // .url // empty')
+          [ -n "$url" ] || { echo "::error::Could not read pinned Netlify site $NETLIFY_SITE_ID"; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Netlify site: $url ($site_id)"
+          echo "Netlify site: $url ($NETLIFY_SITE_ID)"
 
       - name: Install dependencies
         working-directory: nuvora
@@ -70,8 +58,8 @@ jobs:
       - name: Build and deploy
         env:
           NEXT_PUBLIC_SITE_URL: ${{ steps.site.outputs.url }}
-          NETLIFY_SITE_ID: ${{ steps.site.outputs.id }}
-        run: npx --yes netlify-cli@27 deploy --build --prod --message "GitHub ${GITHUB_SHA::7}"
+          NETLIFY_SITE_ID: de068000-ee01-49d0-9ea7-f2d0a1b268ab
+        run: npx --yes netlify-cli@27 deploy --build --prod --site de068000-ee01-49d0-9ea7-f2d0a1b268ab --message "GitHub ${GITHUB_SHA::7}"
 
       - name: Summary
         run: |
