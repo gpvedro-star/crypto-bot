@@ -26,6 +26,7 @@ export async function revalidateForRecord(record: EditorialRecord): Promise<stri
   const paths = [
     "/",
     `/articles/${record.slug}`,
+    "/ai-scams",
     "/search",
     "/search-index.json",
     "/sitemap.xml",

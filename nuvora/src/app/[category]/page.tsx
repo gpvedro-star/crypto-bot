@@ -7,6 +7,8 @@ import type { ArticleWithMeta } from "@/lib/content";
 import type { CategorySlug } from "@/content/types";
 import { buildMetadata, breadcrumbSchema } from "@/lib/seo";
 import { sectionHasContent } from "@/lib/section-content";
+import { aiScamsHub } from "@/content/hubs/ai-scams";
+import { isHubLive } from "@/lib/topic-hubs";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Breadcrumbs } from "@/components/article/Breadcrumbs";
 import { FeatureCard } from "@/components/cards/FeatureCard";
@@ -115,6 +117,15 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
             ))}
           </div>
         </section>
+      )}
+
+      {category === "guides" && isHubLive(aiScamsHub.approved) && (
+        <div className="container-x mt-8">
+          <Link href={aiScamsHub.path} className="flex min-h-[64px] items-center justify-between gap-4 rounded-card bg-navy-900 px-6 py-4 font-serif text-[1.25rem] font-semibold text-white hover:bg-navy-800">
+            <span>{aiScamsHub.title}</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       )}
 
       {showGuides && (

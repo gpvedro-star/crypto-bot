@@ -11,12 +11,14 @@ import { ReadingProgress } from "@/components/article/ReadingProgress";
 import { ShareBar } from "@/components/article/ShareBar";
 import { AuthorCard } from "@/components/article/AuthorCard";
 import { KeepReading } from "@/components/article/KeepReading";
+import { SeriesBox, type Series } from "@/components/article/SeriesBox";
 import { NewsletterBlock } from "@/components/sections/NewsletterBlock";
 import { AdSlot } from "@/components/ads/AdSlot";
 
 interface ArticleViewProps {
   article: ArticleWithMeta;
   related: ArticleWithMeta[];
+  series?: Series;
   /**
    * Draft preview: sharing, newsletter and related reading are dropped, since
    * none of them make sense for a piece that is not published.
@@ -39,7 +41,7 @@ function sourceHost(url: string): string | null {
  * The article template. One template for every article, whatever its source —
  * repository content, a published editorial record, or a draft under preview.
  */
-export function ArticleView({ article, related, preview = false }: ArticleViewProps) {
+export function ArticleView({ article, related, series, preview = false }: ArticleViewProps) {
   // Share links only ever carry the canonical public URL, and only for a
   // published piece: never a preview URL, never a token.
   const canShare = !preview && article.status === "published";
@@ -74,6 +76,8 @@ export function ArticleView({ article, related, preview = false }: ArticleViewPr
               {showContents && <ContentsDisclosure outline={outline} />}
 
               <ArticleBody blocks={article.content} id="article-content" />
+
+              {!preview && series && <SeriesBox series={series} />}
 
               {/* Disclose a commission only where a partnership is actually
                   live. With none active, links are plain links and saying

@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getAllArticles } from "@/lib/content";
-import { getLiveArticle, getLiveRelated } from "@/lib/live-content";
+import { getLiveArticle, getLiveArticles, getLiveRelated } from "@/lib/live-content";
+import { aiScamsHub } from "@/content/hubs/ai-scams";
+import { isHubLive, seriesLinks } from "@/lib/topic-hubs";
 import { categoryMap } from "@/content/categories";
 import { absoluteUrl, articleSchema, breadcrumbSchema, buildMetadata, faqSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -66,6 +68,14 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
   const related = await getLiveRelated(article, 4);
   const faq = article.content.find((b) => b.type === "faq");
   const cat = categoryMap[article.category];
+  const inSeries = seriesLinks(aiScamsHub, await getLiveArticles(), article.slug);
+  const series = inSeries.length
+    ? {
+        heading: "More on AI scams",
+        links: inSeries.map((a) => ({ href: a.href, title: a.title })),
+        hub: isHubLive(aiScamsHub.approved) ? { href: aiScamsHub.path, label: "See all AI scam guides" } : undefined,
+      }
+    : undefined;
 
   return (
     <>
@@ -81,7 +91,7 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
         ]}
       />
       <ArticleViewEvent contentId={article.id} slug={article.slug} category={article.category} />
-      <ArticleView article={article} related={related} />
+      <ArticleView article={article} related={related} series={series} />
     </>
   );
 }
